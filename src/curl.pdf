@@ -1,0 +1,37 @@
+curl -X POST "http://localhost:8080/api/sensors/logs" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "mac_address": "24:6F:28:AA:BB:01",
+        "status": "OK",
+        "temperature": 33.5,
+        "humidity": 66,
+        "pressure": 1016,
+        "light_intensity": 270
+      }'
+
+
+
+
+for i in {1..20}; do
+  # Sinh ngẫu nhiên các giá trị trong biên độ hợp lý
+  TEMP=$(awk -v seed=$RANDOM 'BEGIN {srand(seed); printf "%.2f", 30 + rand() * 6}')       # Dao động từ 30.00 đến 36.00 °C
+  HUM=$(awk -v seed=$RANDOM 'BEGIN {srand(seed); printf "%.2f", 60 + rand() * 15}')      # Dao động từ 60.00 đến 75.00 %
+  PRESS=$(awk -v seed=$RANDOM 'BEGIN {srand(seed); printf "%.2f", 1010 + rand() * 10}')  # Dao động từ 1010.00 đến 1020.00 hPa
+  LIGHT=$(awk -v seed=$RANDOM 'BEGIN {srand(seed); printf "%.2f", 200 + rand() * 300}')  # Dao động từ 200.00 đến 500.00 lx
+
+  echo "[$i/20] Đang gửi: Temp=$TEMP, Hum=$HUM, Press=$PRESS, Light=$LIGHT"
+
+  curl -s -X POST "http://localhost:8080/api/sensors/logs" \
+    -H "Content-Type: application/json" \
+    -d "{
+          \"mac_address\": \"24:6F:28:AA:BB:01\",
+          \"status\": \"OK\",
+          \"temperature\": $TEMP,
+          \"humidity\": $HUM,
+          \"pressure\": $PRESS,
+          \"light_intensity\": $LIGHT
+        }"
+        
+  echo -e "\n-----------------------------------"
+  sleep 0.5  # Nghỉ nửa giây mỗi request
+done

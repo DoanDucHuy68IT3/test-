@@ -1,0 +1,5 @@
+curl -X POST localhost:8080/api/telemetry -H 'Content-Type: application/json' \
+ -d '{"mcu_id":"esp1","location":"hanoi-line1","sensor_rain":"dry","water_flow_rate":100,"active":1}'
+curl -X POST localhost:8080/api/telemetry -H 'Content-Type: application/json' \
+ -d '{"mcu_id":"esp2","location":"hanoi-line2","sensor_rain":"dry","water_flow_rate":100,"active":true}'
+curl -X POST 'localhost:8080/api/pump?open=true'

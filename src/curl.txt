@@ -1,0 +1,15 @@
+MAC="24:6F:28:AA:BB:09"
+URL="http://localhost:8080/api/sensors/logs"
+
+while true; do
+  t=$(date +%s)
+  temp=$(awk  -v t=$t 'BEGIN{printf "%.1f", 28   + 3*sin(t/30)}')
+  hum=$(awk   -v t=$t 'BEGIN{printf "%.1f", 65   + 10*sin(t/45)}')
+  press=$(awk -v t=$t 'BEGIN{printf "%.1f", 1008 + 2*sin(t/60)}')
+  light=$(awk -v t=$t 'BEGIN{printf "%d",   300  + 150*sin(t/20)}')
+
+  curl -s -o /dev/null -w "HTTP %{http_code}\n" -X POST "$URL" \
+    -H "Content-Type: application/json" \
+    -d "{\"mac_address\":\"$MAC\",\"status\":\"OK\",\"temperature\":$temp,\"humidity\":$hum,\"pressure\":$press,\"light_intensity\":$light}"
+  sleep 3
+done

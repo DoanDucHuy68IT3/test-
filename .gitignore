@@ -1,0 +1,13 @@
+target/
+node_modules/
+dist/
+.angular/
+__pycache__/
+.venv/
+venv/
+*.log
+.DS_Store
+target/
+data/
+*.log
+.env

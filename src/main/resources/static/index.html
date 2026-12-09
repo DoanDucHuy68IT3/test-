@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Twin — Giám sát Đường ống Nước Hà Nội</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          <path d="M9.5 14.5a3 3 0 0 0 4.5 1"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Giám sát Đường ống Nước Quảng Ninh</h1>
+        <p class="subtitle">Hệ thống Digital Twin • Mạng cảm biến BLE ➔ ESP32 Gateway (HTTP) • Cảnh báo rò rỉ thời gian thực</p>
+      </div>
+    </div>
+
+    <div class="header-meta">
+      <span class="chip">Cảm biến YF-S401</span>
+      <span class="chip chip-ble">BLE 5.0 ➔ HTTP</span>
+      <p id="status" role="status"><i id="dot"></i><span>Đang kết nối máy chủ…</span></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats" aria-label="Chỉ số tổng quan">
+      <article class="stat stat-esp1">
+        <div class="stat-head">
+          <small>Lưu lượng trung bình ESP1</small>
+          <span class="badge badge-water">Đầu vào</span>
+        </div>
+        <b id="sa1">--</b>
+        <small id="sp1">Đang chờ tín hiệu tuyến 1…</small>
+      </article>
+
+      <article class="stat stat-esp2">
+        <div class="stat-head">
+          <small>Lưu lượng trung bình ESP2</small>
+          <span class="badge badge-orange">Đầu ra</span>
+        </div>
+        <b id="sa2">--</b>
+        <small id="sp2">Đang chờ tín hiệu tuyến 2…</small>
+      </article>
+
+      <article class="stat stat-loss">
+        <div class="stat-head">
+          <small>Hao hụt giữa hai cảm biến</small>
+          <span class="badge badge-neutral">ΔQ (%)</span>
+        </div>
+        <b id="sloss">--</b>
+        <small>Ngưỡng kích hoạt cảnh báo: <strong>10%</strong></small>
+      </article>
+
+      <article class="stat" id="srisk">
+        <div class="stat-head">
+          <small>Dự đoán nguy cơ rò rỉ</small>
+          <span class="badge badge-ai">Phân tích</span>
+        </div>
+        <b id="slevel">--</b>
+        <small id="swhen">Đang đánh giá xu hướng…</small>
+      </article>
+    </section>
+
+    <section class="stage" aria-label="Mô phỏng 3D đường ống">
+      <div class="stage-overlay">
+        <span class="live-tag"><i class="live-dot"></i>MÔ HÌNH 3D DIGITAL TWIN</span>
+        <span class="stage-sub">Máy bơm ➔ ESP1 (Line 1) ➔ ESP2 (Line 2) ➔ Bể chứa</span>
+      </div>
+      <canvas id="scene" aria-label="Mô hình 3D đường ống từ máy bơm qua ESP1, ESP2 tới bể chứa"></canvas>
+      <p class="hint">
+        <strong>Điều khiển:</strong> Kéo chuột để xoay, cuộn để phóng to/thu nhỏ. Sóng <span class="ble-text">xanh dương</span> mô phỏng gói tin BLE từ ESP1, ESP2 truyền về ESP32 Server.
+      </p>
+    </section>
+
+    <aside aria-label="Trạng thái nút cảm biến và điều khiển">
+      <article class="card" id="n1">
+        <div class="card-head">
+          <h2>ESP1 • Đầu ống</h2>
+          <span class="node-tag">NODE 01</span>
+        </div>
+        <b class="val">--</b>
+        <small class="loc">Chưa có dữ liệu vị trí</small>
+        <small class="stat">Đang chờ gói tin BLE…</small>
+      </article>
+
+      <article class="card" id="n2">
+        <div class="card-head">
+          <h2>ESP2 • Cuối ống</h2>
+          <span class="node-tag">NODE 02</span>
+        </div>
+        <b class="val">--</b>
+        <small class="loc">Chưa có dữ liệu vị trí</small>
+        <small class="stat">Đang chờ gói tin BLE…</small>
+      </article>
+
+      <article class="card card-pump" id="pump">
+        <div class="card-head">
+          <h2>Relay Máy bơm</h2>
+          <span class="node-tag node-act">ESP3 SERVER</span>
+        </div>
+        <b class="val" id="relay">--</b>
+        <small id="cmd">Trạng thái điều khiển tự động</small>
+        <div class="btns">
+          <button id="on" class="btn-primary">Bật relay (Mở nước)</button>
+          <button id="off" class="alt btn-danger">Tắt relay</button>
+          <button id="reset" class="alt btn-reset">Đã sửa rò rỉ, đặt lại</button>
+        </div>
+      </article>
+    </aside>
+
+    <div class="twin">
+      <section class="wide">
+        <div class="section-head">
+          <div>
+            <h2>Biểu đồ Lưu lượng &amp; Dự báo</h2>
+            <small>So sánh lưu lượng thực tế (L/phút) và đường xu hướng</small>
+          </div>
+          <p class="legend">
+            <span><i class="sw s1"></i>ESP1</span>
+            <span><i class="sw s2"></i>ESP2</span>
+            <span><i class="sw s3"></i>Dự báo ESP2</span>
+          </p>
+        </div>
+        <canvas id="chart"></canvas>
+      </section>
+
+      <section class="wide">
+        <div class="section-head">
+          <div>
+            <h2>Tỷ lệ Hao hụt (%) &amp; Ngưỡng an toàn</h2>
+            <small>Theo dõi chênh lệch lưu lượng để phát hiện rò rỉ sớm</small>
+          </div>
+          <p class="legend">
+            <span><i class="sw s4"></i>Hao hụt</span>
+            <span><i class="sw s3"></i>Dự báo</span>
+            <span><i class="sw s5"></i>Ngưỡng 10%</span>
+          </p>
+        </div>
+        <canvas id="chart2"></canvas>
+      </section>
+    </div>
+
+    <section class="wide table-card">
+      <div class="section-head">
+        <div>
+          <h2>Nhật ký bản ghi gần nhất</h2>
+          <small>Dữ liệu thời gian thực đồng bộ từ ESP32 Gateway qua giao thức HTTP</small>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Thiết bị</th>
+              <th>Lưu lượng</th>
+              <th>Cảm biến mưa / ẩm</th>
+              <th>Trạng thái cảm biến</th>
+            </tr>
+          </thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Kiến trúc hệ thống: ESP1 &amp; ESP2 (Cảm biến BLE) ➔ ESP32 Server (Điều khiển Relay &amp; HTTP) ➔ Web Dashboard</span>
+  </footer>
+
+  <script src="js/lib/three.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

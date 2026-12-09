@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSense - Đăng nhập</title>
+    <style>
+        :root {
+            --bg-color: #f4f7fe;
+            --primary-color: #4361ee;
+            --primary-light: #eff2fe;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --radius: 12px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: var(--bg-color); color: var(--text-main); padding: 16px;
+        }
+        .auth-card {
+            width: min(440px, 100%); background: #fff; border: 1px solid var(--border-color);
+            border-radius: var(--radius); padding: 32px; box-shadow: 0 8px 24px rgba(149, 157, 165, 0.12);
+        }
+        .brand { text-align: center; margin-bottom: 6px; color: var(--primary-color); font-size: 1.7rem; font-weight: 800; }
+        .subtitle { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-bottom: 22px; }
+
+        .tabs { display: flex; background: var(--primary-light); border-radius: 10px; padding: 4px; margin-bottom: 20px; }
+        .tabs button {
+            flex: 1; border: none; background: transparent; padding: 10px; font-size: 0.95rem; font-weight: 600;
+            color: var(--text-muted); border-radius: 8px; cursor: pointer; transition: 0.2s;
+        }
+        .tabs button.active { background: #fff; color: var(--primary-color); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+
+        form { display: none; }
+        form.active { display: block; }
+        label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--text-muted); margin: 14px 0 6px; }
+        input {
+            width: 100%; padding: 11px 12px; font-size: 1rem; color: var(--text-main);
+            border: 1px solid var(--border-color); border-radius: 8px; background: #fff;
+        }
+        input:focus-visible { outline: 3px solid var(--primary-light); border-color: var(--primary-color); }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .optional { font-weight: 400; }
+
+        .btn-submit {
+            width: 100%; margin-top: 22px; padding: 12px; border: none; border-radius: 8px; cursor: pointer;
+            background: var(--primary-color); color: #fff; font-size: 1rem; font-weight: 600; transition: 0.2s;
+        }
+        .btn-submit:hover { background: #3651d4; }
+        .btn-submit:disabled { opacity: 0.6; cursor: wait; }
+        .btn-submit:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+
+        .msg { min-height: 1.3em; margin-top: 14px; font-size: 0.92rem; text-align: center; }
+        .msg.error { color: #b91c1c; }
+        .msg.success { color: #15803d; }
+
+        @media (max-width: 480px) { .row { grid-template-columns: 1fr; } .auth-card { padding: 24px 18px; } }
+    </style>
+</head>
+<body>
+    <main class="auth-card">
+        <div class="brand">MediSensor AI</div>
+        <p class="subtitle">Đăng nhập để quản lý thiết bị của bạn</p>
+
+        <div class="tabs" role="tablist">
+            <button type="button" id="tab-login" class="active" onclick="showTab('login')">Đăng nhập</button>
+            <button type="button" id="tab-register" onclick="showTab('register')">Đăng ký</button>
+        </div>
+
+        <!-- ĐĂNG NHẬP -->
+        <form id="login-form" class="active" onsubmit="handleLogin(event)" novalidate>
+            <label for="login-username">Tên đăng nhập</label>
+            <input id="login-username" type="text" autocomplete="username" autofocus>
+
+            <label for="login-password">Mật khẩu</label>
+            <input id="login-password" type="password" autocomplete="current-password">
+
+            <button type="submit" id="login-btn" class="btn-submit">Đăng nhập</button>
+        </form>
+
+        <!-- ĐĂNG KÝ -->
+        <form id="register-form" onsubmit="handleRegister(event)" novalidate>
+            <label for="reg-username">Tên đăng nhập</label>
+            <input id="reg-username" type="text" autocomplete="username">
+
+            <div class="row">
+                <div>
+                    <label for="reg-password">Mật khẩu</label>
+                    <input id="reg-password" type="password" autocomplete="new-password">
+                </div>
+                <div>
+                    <label for="reg-confirm">Nhập lại mật khẩu</label>
+                    <input id="reg-confirm" type="password" autocomplete="new-password">
+                </div>
+            </div>
+
+            <label for="reg-fullname">Họ và tên</label>
+            <input id="reg-fullname" type="text" autocomplete="name">
+
+            <div class="row">
+                <div>
+                    <label for="reg-email">Email <span class="optional">(tùy chọn)</span></label>
+                    <input id="reg-email" type="email" autocomplete="email">
+                </div>
+                <div>
+                    <label for="reg-phone">Số điện thoại <span class="optional">(tùy chọn)</span></label>
+                    <input id="reg-phone" type="tel" autocomplete="tel">
+                </div>
+            </div>
+
+            <button type="submit" id="reg-btn" class="btn-submit">Tạo tài khoản</button>
+        </form>
+
+        <p id="msg" class="msg" role="alert"></p>
+    </main>
+
+    <script>
+        const AUTH_KEY = 'medisense_user';        // key lưu thông tin người dùng trong localStorage
+        const DASHBOARD_URL = 'index.html';       // trang chính (đổi nếu file của bạn tên khác)
+        const API_LOGIN = '/api/auth/login';
+        const API_REGISTER = '/api/auth/register';
+
+        // Đã đăng nhập rồi thì vào thẳng trang chính
+        try {
+            const saved = JSON.parse(localStorage.getItem(AUTH_KEY));
+            if (saved && saved.id) window.location.replace(DASHBOARD_URL);
+        } catch (e) { /* dữ liệu hỏng -> bỏ qua, cho đăng nhập lại */ }
+
+        const msgEl = document.getElementById('msg');
+
+        function setMsg(text, type) {
+            msgEl.textContent = text || '';
+            msgEl.className = 'msg' + (type ? ' ' + type : '');
+        }
+
+        function showTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('tab-login').classList.toggle('active', isLogin);
+            document.getElementById('tab-register').classList.toggle('active', !isLogin);
+            document.getElementById('login-form').classList.toggle('active', isLogin);
+            document.getElementById('register-form').classList.toggle('active', !isLogin);
+            setMsg('');
+            (isLogin ? document.getElementById('login-username') : document.getElementById('reg-username')).focus();
+        }
+
+        // Backend trả lỗi dạng chuỗi thuần (không phải JSON)
+        async function readError(res, fallback) {
+            try {
+                const text = (await res.text()).trim();
+                if (text) {
+                    try { const j = JSON.parse(text); return j.message || j.error || fallback; }
+                    catch (e) { return text; }
+                }
+            } catch (e) { /* bỏ qua */ }
+            return fallback;
+        }
+
+        async function postJson(url, body) {
+            try {
+                return await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+            } catch (e) {
+                throw new Error('Không kết nối được máy chủ.');
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('login-btn');
+
+            if (!username || !password) { setMsg('Vui lòng nhập tên đăng nhập và mật khẩu.', 'error'); return; }
+
+            btn.disabled = true;
+            setMsg('Đang đăng nhập...');
+            try {
+                const res = await postJson(API_LOGIN, { username, password });
+                if (!res.ok) throw new Error(await readError(res, 'Sai tên đăng nhập hoặc mật khẩu!'));
+
+                const user = await res.json();
+                if (!user || user.id === undefined || user.id === null) throw new Error('Phản hồi từ máy chủ không hợp lệ.');
+
+                // Chỉ lưu thông tin cần thiết (KHÔNG lưu passwordHash)
+                localStorage.setItem(AUTH_KEY, JSON.stringify({
+                    id: user.id,
+                    username: user.username,
+                    fullName: user.fullName || ''
+                }));
+                window.location.replace(DASHBOARD_URL);
+            } catch (e) {
+                setMsg(e.message, 'error');
+                btn.disabled = false;
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            const fullName = document.getElementById('reg-fullname').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const btn = document.getElementById('reg-btn');
+
+            if (!username) { setMsg('Tên đăng nhập không được để trống.', 'error'); return; }
+            if (password.length < 6) { setMsg('Mật khẩu phải có ít nhất 6 ký tự.', 'error'); return; }
+            if (password !== confirm) { setMsg('Mật khẩu nhập lại không khớp.', 'error'); return; }
+            if (!fullName) { setMsg('Vui lòng nhập họ và tên.', 'error'); return; }
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg('Email không hợp lệ.', 'error'); return; }
+
+            btn.disabled = true;
+            setMsg('Đang tạo tài khoản...');
+            try {
+                const res = await postJson(API_REGISTER, {
+                    username,
+                    password,                 // backend sẽ tự mã hóa BCrypt
+                    fullName,
+                    email: email || null,
+                    phone: phone || null
+                });
+                if (!res.ok) throw new Error(await readError(res, 'Đăng ký thất bại.'));
+
+                // Thành công: chuyển sang tab đăng nhập, điền sẵn tên đăng nhập
+                document.getElementById('register-form').reset();
+                showTab('login');
+                document.getElementById('login-username').value = username;
+                document.getElementById('login-password').focus();
+                setMsg('Đăng ký thành công! Hãy đăng nhập.', 'success');
+            } catch (e) {
+                setMsg(e.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: medora-backend
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://medora-sqlserver:1433;databaseName=khkt_iot;encrypt=true;trustServerCertificate=true"
+      SPRING_DATASOURCE_USERNAME: "sa"
+      SPRING_DATASOURCE_PASSWORD: "Huy@123456"
+      BACKEND_PORT: "8080"
+
+    networks:
+      - medora-network
+
+    restart: unless-stopped
+
+networks:
+  medora-network:
+    external: true

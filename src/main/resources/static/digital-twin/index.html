@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digital Twin - Vườn rau IoT</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="panel">
+    <h1>🌱 Digital Twin</h1>
+    
+    <!-- HIỂN THỊ THÔNG SỐ TỪ CẢM BIẾN -->
+    <div class="row"><span>Nhiệt độ</span><span id="val-temp" class="badge info">-- °C</span></div>
+    <div class="row"><span>Độ ẩm</span><span id="val-humid" class="badge info">-- %</span></div>
+    <div class="row"><span>Ánh sáng</span><span id="val-light" class="badge info">-- lux</span></div>
+    <hr style="margin: 10px 0; border: 0; border-top: 1px solid #444;" />
+    
+    <!-- TRẠNG THÁI 3D -->
+    <div class="row"><span>Thời tiết</span><span id="st-weather" class="badge info">Nắng</span></div>
+    <div class="row"><span>Máy bơm</span><span id="st-pump" class="badge off">Tắt</span></div>
+    <div class="row"><span>Luống 1</span><span id="st-bed1" class="badge ok">Tốt</span></div>
+    <div class="row"><span>Luống 2</span><span id="st-bed2" class="badge ok">Tốt</span></div>
+    <div class="row"><span>Luống 3</span><span id="st-bed3" class="badge ok">Tốt</span></div>
+
+    <div class="controls">
+      <button id="btn-weather">☀️ / 🌧️ Đổi thời tiết</button>
+      <button id="btn-pump">💧 Bật / Tắt máy bơm</button>
+      <div class="plant-ctrl">
+        <select id="sel-bed">
+          <option value="1">Luống 1</option>
+          <option value="2">Luống 2</option>
+          <option value="3">Luống 3</option>
+        </select>
+        <button id="btn-plant">🥬 Đổi sức khỏe</button>
+      </div>
+    </div>
+    <div class="hint">Gọi từ console / API:<br />
+      <code>DigitalTwin.setWeather('rainy')</code><br />
+      <code>DigitalTwin.setPumpState(true)</code><br />
+      <code>DigitalTwin.setPlantHealth(2, false)</code>
+    </div>
+  </div>
+
+  <!-- Three.js qua CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
